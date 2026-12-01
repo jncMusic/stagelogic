@@ -612,3 +612,21 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .sample-card .kind { color: var(--web); font-weight: 700; font-size: .85rem; }
 .sample-card b { font-size: 1.15rem; }
 .sample-card .desc { color: var(--muted); font-size: .93rem; }
+
+/* /web/ 요금 — 제작 4종 · 관리 3등급 · 진단 */
+.plans-4 { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.plans-3 { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 1080px) { .plans-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .plans-3 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .plans-4 { grid-template-columns: 1fr; } }
+.plans-4 .plan, .plans-3 .plan { padding: 28px 24px; }
+.plans-4 .plan-price b { font-size: clamp(1.8rem, 3.6vw, 2.4rem); }
+.plans-3 .plan-price b, .plans-4 .plan-pro .plan-price b { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+.diag { margin-top: 26px; display: flex; gap: 20px; align-items: center; justify-content: space-between; background: var(--white); border: 1px dashed var(--line); border-radius: var(--radius); padding: 22px 26px; }
+.diag b { font-size: 1.1rem; }
+.diag p { margin: 6px 0 0; color: var(--muted); }
+.diag .btn { flex: none; }
+@media (max-width: 760px) { .diag { flex-direction: column; align-items: flex-start; } }
+.ai-note { margin: 18px 0 0; color: var(--muted); font-size: .93rem; }
+.care-rules { margin: 28px 0 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: .93rem; color: #d6d5de; }
+.care-rules b { color: var(--gold); }
