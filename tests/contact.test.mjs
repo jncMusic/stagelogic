@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createContactHandler } from '../api/_contact-core.js';
+import { contactTo } from '../api/_mail.js';
 
 const sent = [];
 const h = createContactHandler({ ready: () => true, send: async (m) => { sent.push(m); }, to: () => 'me@example.com' });
@@ -16,4 +17,8 @@ assert.equal(r.code, 200);
 assert.match(sent[1].subject, /기타/);
 // 필수 칸이 비면 거절
 assert.equal((await call({ type: 'academy', name: 'a' })).code, 400);
+// 문의 메일은 회사 메일 + 대표 개인 메일로, 같으면 한 번만
+assert.deepEqual(contactTo({ ME_MAIL_TO: 'me@x' }), ['stagelogic@naver.com', 'me@x']);
+assert.deepEqual(contactTo({ MAIL_TO: 'a@x', ME_MAIL_TO: 'a@x' }), ['a@x']);
+assert.deepEqual(contactTo({}), ['stagelogic@naver.com']);
 console.log('ok');
