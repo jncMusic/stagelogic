@@ -54,3 +54,30 @@ if (filters) {
 }
 
 // 문의 양식은 /assets/js/ask.js 에 있다 (문의 화면에서만 불러온다).
+
+// 내려가면서 내용이 하나씩 펼쳐지는 효과. <body data-reveal> 인 화면에서만.
+// 움직임 줄이기를 켠 사람과 오래된 브라우저에는 그냥 보여 준다.
+if (document.body.hasAttribute('data-reveal') && 'IntersectionObserver' in window
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const targets = document.querySelectorAll([
+    '.page-head .wrap > *', '.section-title', '.lede', '.photo-card', '.case', '.cases-more',
+    '.sample-card', '.photo-split > img', '.line-list > div', '.plan', '.diag', '.ai-note',
+    '.care-rules li', '.pay-steps li', '.cl-notes li', '.num-steps li', '.faq details',
+    '.faq-more', '.photo-band .btn',
+  ].join(','));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in');
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  const set = new Set(targets);
+  targets.forEach((el) => {
+    // 같은 줄에 놓인 것들은 조금씩 늦게 나와 차례로 펼쳐지게
+    const sibs = [...el.parentElement.children].filter((c) => set.has(c));
+    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 6) * 0.08}s`);
+    el.classList.add('rv');
+    io.observe(el);
+  });
+}
