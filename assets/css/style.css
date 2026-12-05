@@ -680,10 +680,18 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .cl-tab { flex: none; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: .95rem; color: var(--muted); text-decoration: none; }
 .cl-tab:hover { color: var(--ink); background: rgba(18, 19, 26, .05); }
 .cl-tab.is-on { color: #fff; background: #2b5cf0; }
-.cl-track.sliding { display: grid; grid-template-columns: 100% 100%; align-items: start; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
-.cl-track.sliding.to-right { transform: translateX(-100%); }
-.cl-track.sliding.to-left.go { transform: translateX(-100%); }
-.cl-track.sliding.to-right.go { transform: none; }
-.cl-track.sliding > .cl-pane[data-pane="intro"] { grid-column: 1; grid-row: 1; }
-.cl-track.sliding > .cl-pane[data-pane="price"] { grid-column: 2; grid-row: 1; }
+/* 탭을 누르면 메뉴·탭 줄은 그대로, 그 아래 화면만 옆으로 넘어간다 (assets/js/classlogic.js, View Transitions) */
+.cl-panes.js .cl-tabs { view-transition-name: cl-tabs; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3,.7,.2,1); animation-fill-mode: both; mix-blend-mode: normal; }
+html.cl-fwd::view-transition-old(root) { animation-name: cl-out-l; }
+html.cl-fwd::view-transition-new(root) { animation-name: cl-in-r; }
+html.cl-back::view-transition-old(root) { animation-name: cl-out-r; }
+html.cl-back::view-transition-new(root) { animation-name: cl-in-l; }
+@keyframes cl-out-l { to { transform: translateX(-30%); opacity: 0; } }
+@keyframes cl-in-r { from { transform: translateX(100%); } }
+@keyframes cl-out-r { to { transform: translateX(30%); opacity: 0; } }
+@keyframes cl-in-l { from { transform: translateX(-100%); } }
+html.cl-fwd::view-transition-new(root), html.cl-back::view-transition-new(root) { box-shadow: 0 0 40px rgba(18, 19, 26, .18); }
 @media (max-width: 560px) { .cl-tab { font-size: .88rem; padding: 8px 13px; } }
