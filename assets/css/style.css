@@ -514,6 +514,38 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .cl-notes { margin: 28px 0 0; padding-left: 1.1em; color: var(--muted); font-size: .92rem; display: grid; gap: 4px; }
 .cl-cta { margin-top: 28px; text-align: center; }
 .cl-cta .btn, .band-actions .btn { border-radius: 10px; }
+
+/* 클래스로직 소개 — 원장의 하루 장면 (2026-12 리뉴얼) */
+.cl-hero { padding-bottom: 72px; }
+.cl-maker-line { display: inline-block; font-weight: 700; font-size: clamp(.92rem, 2vw, 1.05rem); color: #3b3a8f; background: rgba(255, 255, 255, .7); border: 1px solid #d9dcf5; border-radius: 999px; padding: 6px 16px; margin: 0 0 22px; }
+.cl-hero h1 { line-height: 1.35; }
+.cl-nb { white-space: nowrap; }
+.cl-shot picture { display: block; }
+.cl-shot { margin: 0; min-width: 0; }
+.cl-shot img { display: block; width: 100%; height: auto; }
+.cl-shot figcaption { font-size: .85rem; color: var(--muted); margin-top: 12px; }
+.cl-hero-shot { max-width: 980px; margin: 52px auto 0; text-align: left; }
+.cl-hero-shot figcaption { text-align: center; }
+.scene { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; padding: 40px 0; }
+.scene + .scene { border-top: 1px solid var(--line); }
+.scene:nth-of-type(even) .cl-shot { order: 2; }
+.scene-text { min-width: 0; }
+.scene-kind { color: #4f46e5; font-weight: 800; font-size: .85rem; letter-spacing: .02em; margin-bottom: 8px; }
+.scene-text h3 { font-size: clamp(1.25rem, 2.4vw, 1.55rem); font-weight: 800; }
+.scene-text p { color: #44434c; }
+@media (max-width: 860px) {
+  .scene { grid-template-columns: 1fr; gap: 22px; padding: 32px 0; }
+  .scene:nth-of-type(even) .cl-shot { order: 0; }
+}
+.cl-maker { align-items: start; }
+.cl-fit h3 { font-size: 1.1rem; }
+.cl-fit ul { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; }
+.cl-fit li { padding-left: 22px; position: relative; font-size: .97rem; }
+.cl-fit li::before { content: "✓"; position: absolute; left: 0; color: #2b5cf0; font-weight: 800; }
+.cl-fit .cl-not { margin-bottom: 0; }
+.cl-fit .cl-not li::before { content: "–"; color: var(--muted); }
+.cl-basics .card h3 { font-size: 1.08rem; }
+.cl-basics .card p { font-size: .94rem; margin: 0; }
 .band-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .faq { display: grid; gap: 10px; max-width: 820px; }
 .faq details { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; }
