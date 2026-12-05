@@ -585,7 +585,7 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .doc-sign p { margin: 6px 0; }
 .doc-note { color: var(--muted); font-size: .9rem; }
 .doc-actions { margin: 8px 0 0; }
-@media (max-width: 560px) { .doc-sign { grid-template-columns: 1fr; } .doc-table { font-size: .85rem; } }
+@media (max-width: 560px) { .doc-sign { grid-template-columns: 1fr; } .doc-table { font-size: .85rem; display: block; overflow-x: auto; } }
 @media print {
   .site-header, .site-footer, .page-head, .doc-actions, .doc-meta, .skip { display: none !important; }
   body { background: #fff; }
