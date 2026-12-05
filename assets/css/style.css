@@ -543,6 +543,10 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .blank { display: inline-block; min-width: 3.2em; border-bottom: 1px solid #8a877f; }
 .blank.wide { min-width: 12em; }
 .doc-title { text-align: center; font-size: 1.6rem !important; margin-top: 32px !important; }
+.doc .shot { margin: 16px 0 28px; }
+.doc .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgba(18,19,26,.08); background: #fff; }
+.doc .shot.narrow img { max-width: 360px; }
+.doc .shot figcaption { margin-top: 8px; color: var(--muted); font-size: .88rem; }
 .doc-date { text-align: center; margin: 28px 0; }
 .doc-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .doc-sign > div { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
