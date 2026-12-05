@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>클래스로직 | 레슨 학원 운영 프로그램 | 스테이지로직 컴퍼니</title>
-  <meta name="description" content="오늘 수업 확인, 남은 회차, 결제 안내, 강사료 계산. 손으로 하면 하루가 가던 일이에요. 클래스로직에서는 강사가 출석 버튼을 누르는 순간 원장님도 강사도 바로 확인해요. 2013년에 문 연 원생 200명 음악학원이 직접 만든 레슨 학원 운영 프로그램 클래스로직. 30일 무료 체험.">
+  <meta name="description" content="오늘 수업 확인, 남은 회차, 결제 안내, 강사료 계산. 손으로 하면 하루가 가던 일이에요. 클래스로직에서는 모든 업무를 한 눈에 보고 클릭 한 번으로 처리해요. 2013년에 문 연 원생 200명 음악학원이 직접 만든 레슨 학원 운영 프로그램 클래스로직. 30일 무료 체험.">
   <meta name="keywords" content="학원관리 프로그램, 음악학원 관리 앱, 예술학원 관리, 레슨 관리 앱, 출결 관리 앱, 학원 수납 관리, 강사 관리, 학부모 알림, 클래스로직, 스테이지로직">
   <link rel="canonical" href="https://www.stagelogic.kr/classlogic/">
   <meta property="og:url" content="https://www.stagelogic.kr/classlogic/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="스테이지로직 컴퍼니">
   <meta property="og:title" content="클래스로직 | 레슨 학원 운영 프로그램 | 스테이지로직 컴퍼니">
-  <meta property="og:description" content="오늘 수업 확인, 남은 회차, 결제 안내, 강사료 계산. 손으로 하면 하루가 가던 일이에요. 클래스로직에서는 강사가 출석 버튼을 누르는 순간 원장님도 강사도 바로 확인해요. 2013년에 문 연 원생 200명 음악학원이 직접 만든 레슨 학원 운영 프로그램 클래스로직. 30일 무료 체험.">
+  <meta property="og:description" content="오늘 수업 확인, 남은 회차, 결제 안내, 강사료 계산. 손으로 하면 하루가 가던 일이에요. 클래스로직에서는 모든 업무를 한 눈에 보고 클릭 한 번으로 처리해요. 2013년에 문 연 원생 200명 음악학원이 직접 만든 레슨 학원 운영 프로그램 클래스로직. 30일 무료 체험.">
   <meta property="og:image" content="https://www.stagelogic.kr/assets/brand/stagelogic-og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -39,11 +39,20 @@
   </header>
 
   <main id="main">
+    <div class="cl-panes" id="cl-panes">
+    <nav class="cl-tabs" aria-label="클래스로직 안내">
+      <div class="wrap">
+        <a href="#main" class="cl-tab is-on" data-pane="intro" aria-current="true">기능 소개</a>
+        <a href="#pricing" class="cl-tab" data-pane="price">요금 · 시작하기 · 자주 묻는 질문</a>
+      </div>
+    </nav>
+    <div class="cl-track">
+    <div class="cl-pane" data-pane="intro">
     <section class="product-hero cl-hero">
       <div class="wrap">
         <p class="cl-maker-line">2013년에 문 연 원생 200명 음악학원이 직접 만든 프로그램</p>
         <h1>묻고, 찾고, 계산하던 일이<br>줄어요.</h1>
-        <p class="lead">오늘 수업 확인, 남은 회차, 결제 안내, 강사료 계산. 손으로 하면 하루가 가던 일이에요. 클래스로직에서는 강사가 출석 버튼을 누르는 순간 원장님도 강사도 바로 확인해요.</p>
+        <p class="lead">오늘 수업 확인, 남은 회차, 결제 안내, 강사료 계산. 손으로 하면 하루가 가던 일이에요. 클래스로직에서는 모든 업무를 한 눈에 보고 클릭 한 번으로 처리해요.</p>
         <div class="actions">
           <a class="btn btn-blue" href="https://classlogic.vercel.app/signup">30일 무료로 시작하기</a>
           <a class="btn btn-soft" href="#pricing">요금 보기</a>
@@ -98,7 +107,7 @@
           <figure class="cl-shot"><div class="browser"><img src="/assets/img/classlogic/s4-student.webp" width="1536" height="1280" alt="학생 창의 수납 관리 탭 — 결제 날짜와 금액, 결제마다 몇 회차 어느 날 수업이었는지" loading="lazy"></div></figure>
           <div class="scene-text">
             <p class="scene-kind">원생 관리</p>
-            <h3>학생마다 남은 회차와 낸 원비가 다 쌓여 있어요.</h3>
+            <h3>학생 결제일자와 출석을 한 눈에 조회할 수 있어요.</h3>
             <p>출석이 들어올 때마다 회차가 빠지고, 결제마다 몇 회차가 어느 날 수업이었는지 묶여 남아요. 담당 강사와 수강료, 지금까지 낸 원비도 같이 있어서 학부모 문의에 바로 답해요. 담당 강사가 바뀐 학생은 바뀐 날짜도 남아서, 그날 수업이 누구 수업이었는지 헷갈리지 않아요.</p>
           </div>
         </article>
@@ -107,9 +116,9 @@
           <figure class="cl-shot"><div class="browser"><img src="/assets/img/classlogic/s5-report.webp" width="1600" height="1145" alt="보고서 관리 — 강사의 월간 보고서, 학생마다 피드백 완료 또는 피드백 미발송 표시와 수업일, 메모" loading="lazy"></div></figure>
           <div class="scene-text">
             <p class="scene-kind">보고서 관리</p>
-            <h3>피드백이 안 나간 학생은 ‘피드백 미발송’으로 떠요.</h3>
-            <p>강사가 월간 보고서에 학생마다 메모를 쓰고, 학부모에게 보냈으면 ‘피드백 발송함’에 체크해요. 원장은 보고서 관리에서 ‘피드백 완료’와 ‘피드백 미발송’을 보고 챙기면 돼요. 수업일은 출석 기록에서 저절로 채워져요.</p>
-            <p>수업마다 쓰는 레슨 노트는 따로 있어요. 한 달 치를 글로 묶어 복사해서 학부모님께 문자나 메신저로 보내요.</p>
+            <h3>수업 내용을 바로 저장하고 관리해요.</h3>
+            <p>월말 피드백 발송내역도 바로 볼 수 있어요. 학생마다 ‘피드백 완료’와 ‘피드백 미발송’으로 나뉘어 떠요.</p>
+            <p>강사는 수업마다 레슨 노트를 남기고, 한 달 치는 글로 묶어 학부모님께 문자나 메신저로 보내요. 보고서의 수업일은 출석 기록에서 저절로 채워져요.</p>
           </div>
         </article>
 
@@ -118,7 +127,7 @@
           <div class="scene-text">
             <p class="scene-kind">수납 관리</p>
             <h3>회차를 다 쓴 학생은 결제 안내 명단에 먼저 올라와요.</h3>
-            <p>몇 회째인지, 원비, 마지막 결제일이 같이 보이고 그 자리에서 결제 안내 문자를 보내요. 원비가 들어오면 ‘결제 완료’를 눌러 기록을 남겨요. 원생 결제는 지금 회차 단위로만 돼요.</p>
+            <p>몇 회째인지, 원비, 마지막 결제일이 같이 보이고 그 자리에서 결제 안내 문자를 보내요. 원비가 들어오면 ‘결제 완료’를 눌러 기록을 남겨요.</p>
           </div>
         </article>
 
@@ -135,8 +144,8 @@
           <figure class="cl-shot"><div class="browser"><img src="/assets/img/classlogic/s8-fee.webp" width="1600" height="1092" alt="강사료 계산 — 강사와 집계 기간을 고르면 담당 학생 수, 수업 횟수, 강사료, 세후 지급액과 학생별 수업 날짜" loading="lazy"></div></figure>
           <div class="scene-text">
             <p class="scene-kind">강사료 계산 · 학원 요금제</p>
-            <h3>강사료는 출석대로 이미 쌓여 있어요.</h3>
-            <p>집계 기간(기본은 지난달 24일 ~ 이번 달 23일)을 고르면 강사별 수업 횟수, 강사료, 세후 지급액이 나와요. 학생마다 어느 날 수업했는지도 같이 보여요. 명세서와 엑셀로 받고, 강사는 ‘내 급여’에서 자기 급여만 봐요.</p>
+            <h3>집계 기간만 고르면 강사료가 나와요.</h3>
+            <p>집계 기간(기본은 지난달 24일 ~ 이번 달 23일)에 따른 강사별 수업 횟수, 강사료, 세후 지급액이 나와요. 학생마다 어느 날 수업했는지도 같이 보여요. 명세서와 엑셀로 받고, 강사는 ‘내 급여’에서 자기 급여만 봐요.</p>
           </div>
         </article>
       </div>
@@ -147,8 +156,8 @@
         <div>
           <span class="kicker">만든 사람</span>
           <h2 class="split-title">J&amp;C음악학원에서<br>매일 쓰는 프로그램이에요.</h2>
-          <p class="split-lead">2013년에 문을 연 원생 200명 음악학원이에요. 학원을 하면서 필요했던 화면을 원장이 올해 프로그램으로 만들었고, 지금 이걸로 학원을 운영해요. 운영 화면은 원장실에 띄워 두고, 상담 전화는 강사별 시간표를 보면서 받아요.</p>
-          <p class="split-lead">그렇게 쓰면서 고친 프로그램을 다른 레슨 학원도 쓸 수 있게 열었어요.</p>
+          <p class="split-lead">2013년에 문을 연 원생 200명 음악학원이에요. 학원을 운영하면서 사용하는 기능들을 모아 프로그램을 만들었어요.</p>
+          <p class="split-lead">지금도 이걸로 학원을 운영해요. 운영 화면은 원장실에 띄워 두고, 상담 전화는 강사별 시간표를 보면서 받아요.</p>
         </div>
         <div class="card cl-fit">
           <h3>이런 학원에 맞아요</h3>
@@ -156,10 +165,6 @@
             <li>강사를 둔 1:1 레슨 학원 (음악 · 예체능)</li>
             <li>학생마다 수업 요일과 시간이 다른 학원</li>
             <li>원비를 회차로 받는 학원</li>
-          </ul>
-          <h3>아직 안 되는 것</h3>
-          <ul class="cl-not">
-            <li>원생 결제는 회차 단위로만 돼요. 원비를 월정액으로 받는 방식은 아직 없어요.</li>
           </ul>
         </div>
       </div>
@@ -182,6 +187,8 @@
       </div>
     </section>
 
+    </div>
+    <div class="cl-pane" data-pane="price">
     <section class="block" id="pricing">
       <div class="wrap">
         <div class="section-title">
@@ -256,7 +263,6 @@
           <details><summary>30일이 지나면 어떻게 되나요?</summary><p>결제 전까지는 보기만 할 수 있어요. 입력한 데이터는 그대로 남아 있고, 결제하면 바로 다시 써요. 체험 중에는 화면 위에 남은 날을 알려 드려요.</p></details>
           <details><summary>결제는 어떻게 하나요?</summary><p>카드 · 자동이체 · 계좌이체 중에서 편한 방법으로 결제하실 수 있어요. 카드나 자동이체를 등록해 두시면 매달 자동으로 결제되고, 세금계산서도 발행해요.</p></details>
           <details><summary>개인 요금제와 학원 요금제는 무엇이 다른가요?</summary><p>강사를 두느냐예요. 개인 요금제는 원장님 혼자 가르치거나 보조 강사 한 명까지, 학원 요금제는 강사 수 제한이 없고 강사 관리 · 강사료 계산 · 월마감 자료를 써요.</p></details>
-          <details><summary>원비를 월정액으로 받는데 쓸 수 있나요?</summary><p>지금은 원생 결제를 회차 단위로만 관리해요. 회차 다 쓴 학생을 결제 안내 명단에 올리는 것도 회차 기준이에요. 월정액 방식은 아직 없어요.</p></details>
           <details><summary>학부모님도 앱을 설치해야 하나요?</summary><p>아니요. 학부모님께는 결제 안내 · 공지를 문자로 보내요. 한 달 레슨 노트는 글로 묶어 복사해 메신저나 문자에 붙여 넣으실 수 있어요.</p></details>
           <details><summary>문자 비용은 따로 드나요?</summary><p>네. 문자는 학원이 직접 가입한 문자 서비스 계정으로 나가고, 비용도 그 계정에서 쓴 만큼 나가요. 클래스로직 요금에는 들어 있지 않아요.</p></details>
           <details><summary>휴대폰에서도 쓸 수 있나요?</summary><p>네. 인터넷 주소로 여는 웹 앱이라 컴퓨터 · 태블릿 · 휴대폰 브라우저에서 바로 써요. 설치할 프로그램이 없어요.</p></details>
@@ -267,6 +273,9 @@
         <p class="faq-more">더 궁금한 점은 고객센터 <span data-contact="phone"></span>로 전화하시거나 <a href="/contact/?type=classlogic">문의하기</a>로 남겨 주세요.</p>
       </div>
     </section>
+    </div>
+    </div>
+    </div>
 
     <section class="band">
       <div class="wrap">
@@ -328,5 +337,6 @@
     </div>
   </footer>
   <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/classlogic.js"></script>
 </body>
 </html>

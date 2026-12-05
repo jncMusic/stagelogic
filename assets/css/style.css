@@ -671,3 +671,27 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .rv { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
 .rv.in { opacity: 1; transform: none; }
 .page-head .rv { transform: translateY(18px); }
+
+/* 클래스로직 — 기능 소개 ↔ 요금 칸 옆으로 바꾸기 (classlogic.js) */
+.cl-panes { overflow-x: clip; }
+.cl-tabs { display: none; }
+.cl-panes.js .cl-tabs { display: block; position: sticky; top: 68px; z-index: 20; background: rgba(250, 248, 244, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.cl-tabs .wrap { display: flex; gap: 6px; padding-top: 10px; padding-bottom: 10px; overflow-x: auto; }
+.cl-tab { flex: none; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: .95rem; color: var(--muted); text-decoration: none; }
+.cl-tab:hover { color: var(--ink); background: rgba(18, 19, 26, .05); }
+.cl-tab.is-on { color: #fff; background: #2b5cf0; }
+/* 탭을 누르면 메뉴·탭 줄은 그대로, 그 아래 화면만 옆으로 넘어간다 (assets/js/classlogic.js, View Transitions) */
+.cl-panes.js .cl-tabs { view-transition-name: cl-tabs; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3,.7,.2,1); animation-fill-mode: both; mix-blend-mode: normal; }
+html.cl-fwd::view-transition-old(root) { animation-name: cl-out-l; }
+html.cl-fwd::view-transition-new(root) { animation-name: cl-in-r; }
+html.cl-back::view-transition-old(root) { animation-name: cl-out-r; }
+html.cl-back::view-transition-new(root) { animation-name: cl-in-l; }
+@keyframes cl-out-l { to { transform: translateX(-30%); opacity: 0; } }
+@keyframes cl-in-r { from { transform: translateX(100%); } }
+@keyframes cl-out-r { to { transform: translateX(30%); opacity: 0; } }
+@keyframes cl-in-l { from { transform: translateX(-100%); } }
+html.cl-fwd::view-transition-new(root), html.cl-back::view-transition-new(root) { box-shadow: 0 0 40px rgba(18, 19, 26, .18); }
+@media (max-width: 560px) { .cl-tab { font-size: .88rem; padding: 8px 13px; } }
