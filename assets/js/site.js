@@ -55,7 +55,7 @@ if (filters) {
 
 // 문의 양식은 /assets/js/ask.js 에 있다 (문의 화면에서만 불러온다).
 
-// 내려가면서 내용이 하나씩 펼쳐지는 효과. <body data-reveal> 인 화면에서만.
+// 내려가면서 내용이 하나씩 펼쳐지는 효과. <body data-reveal> 인 화면에서만 (공개 화면 전부, 2026-12-05).
 // 움직임 줄이기를 켠 사람과 오래된 브라우저에는 그냥 보여 준다.
 if (document.body.hasAttribute('data-reveal') && 'IntersectionObserver' in window
     && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -64,6 +64,9 @@ if (document.body.hasAttribute('data-reveal') && 'IntersectionObserver' in windo
     '.sample-card', '.photo-split > img', '.line-list > div', '.plan', '.diag', '.ai-note',
     '.care-rules li', '.pay-steps li', '.cl-notes li', '.num-steps li', '.faq details',
     '.faq-more', '.photo-band .btn',
+    // 다른 화면들
+    '.card', '.scene', '.split > *', '.cl-maker-line', '.cl-hero-shot', '.act', '.works-list > *',
+    '.timeline .year', '.pack', '.sub-col', '.doc h2', '.doc .shot', '.doc-table',
   ].join(','));
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
