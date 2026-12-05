@@ -32,16 +32,23 @@
     const to = paneOf(name);
     const dir = name === 'price' ? -1 : 1;
     cur = name;
-    to.hidden = false;
-    if (reduce) { from.hidden = true; go(); return; }
-    // 두 칸을 나란히 두고 옆으로 민 다음, 안 보이는 칸은 접는다
-    track.classList.add('sliding', dir < 0 ? 'to-left' : 'to-right');
-    requestAnimationFrame(() => requestAnimationFrame(() => track.classList.add('go')));
+    if (reduce) { to.hidden = false; from.hidden = true; go(); return; }
+    // 탭 줄이 화면 밖이면(첫 화면의 '요금 보기' 등) 먼저 탭 줄까지 내려간 다음 밀어야 바뀌는 게 보인다
+    const away = Math.abs(scrollY - top()) > 8;
+    if (away) scrollTo({ top: Math.max(0, top()), behavior: 'smooth' });
     setTimeout(() => {
-      track.classList.remove('sliding', 'to-left', 'to-right', 'go');
-      from.hidden = true;
-      go();
-    }, 460);
+      to.hidden = false;
+      // 두 칸을 나란히 두고 옆으로 민 다음, 안 보이는 칸은 접는다
+      track.classList.add('sliding', dir < 0 ? 'to-left' : 'to-right');
+      requestAnimationFrame(() => requestAnimationFrame(() => track.classList.add('go')));
+      setTimeout(() => {
+        track.classList.remove('sliding', 'to-left', 'to-right', 'go');
+        from.hidden = true;
+        // 요금 칸의 맨 위(#pricing)나 탭으로 왔으면 이미 제자리 — 더 움직이지 않는다
+        if (anchor && anchor !== '#pricing') go();
+        else if (!away) scrollTo({ top: Math.max(0, top()), behavior: 'smooth' });
+      }, 460);
+    }, away ? 650 : 0);
   };
 
   tabs.forEach((t) => t.addEventListener('click', (e) => {
