@@ -519,6 +519,8 @@ section.block.dark { background: var(--ink-2); color: var(--white); }
 .cl-hero { padding-bottom: 72px; }
 .cl-maker-line { display: inline-block; font-weight: 700; font-size: clamp(.92rem, 2vw, 1.05rem); color: #3b3a8f; background: rgba(255, 255, 255, .7); border: 1px solid #d9dcf5; border-radius: 999px; padding: 6px 16px; margin: 0 0 22px; }
 .cl-hero h1 { line-height: 1.35; }
+.cl-hero h1 .nw { white-space: nowrap; }
+@media (max-width: 560px) { .cl-hero h1 { font-size: clamp(1.25rem, 6.2vw, 1.7rem); } }
 .cl-nb { white-space: nowrap; }
 .cl-shot picture { display: block; }
 .cl-shot { margin: 0; min-width: 0; }
