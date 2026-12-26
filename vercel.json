@@ -11,6 +11,11 @@
       ],
       "destination": "https://www.stagelogic.kr/:path*",
       "permanent": true
+    },
+    {
+      "source": "/me/care/",
+      "destination": "/ops/",
+      "permanent": false
     }
   ],
   "crons": [

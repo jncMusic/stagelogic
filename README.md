@@ -156,11 +156,13 @@ Claude도 `/api/me/` 를 `/api/checklist/` 와 같은 토큰으로 읽고 고칠
 - **메일 (나에게만)**: 매일 09:00 아침, 21:00 점검, 일요일 20:00 주간 리뷰 (한국 시간, `vercel.json` crons → `/api/me-digest/?kind=…`)
 - 환경 변수: `ME_MAIL_TO`(받는 주소, 필수), `CAPTURE_KEY`(아이폰 단축어용 기록 전용 키, 선택 — 없으면 `ME_PASSWORD`)
 
-### 클래스로직 고객 관리 (`/me/care/`)
+### 운영 대시보드 (`/ops/`)
 
-가입한 학원 원장님께 보낼 안내(환영 · 시작 도움 · 체험 종료)를 검토하고 보내는 화면. /me/ 와 같은 비밀번호. /me/ 오늘 칸에 요약 상자(못 보낸 것 · 검토 대기 · 전화할 곳)가 보인다.
+클래스로직 학원 목록 · 고객 관리(원장님 안내 검토 · 발송)를 하는 회사 운영 화면. /me/ 오늘 칸에는 대표 검수용 요약 상자(못 보낸 것 · 검토 대기 · 전화할 곳)가 보인다.
 
-1. 클래스로직 Vercel 프로젝트의 `OPERATOR_KEY` 와 **같은 값**을 stagelogic Vercel 환경 변수 `CLASSLOGIC_OPERATOR_KEY` 에 넣는다 (Production)
+1. stagelogic Vercel 환경 변수 (Production)
+   - `CLASSLOGIC_OPERATOR_KEY` — 클래스로직 Vercel 프로젝트의 `OPERATOR_KEY` 와 **같은 값**
+   - `OPS_PASSWORD` — 운영 대시보드 비밀번호 (직원에게 줄 수 있는 값, /me/ 와 다르게). 없으면 대표 /me/ 비밀번호로만 열린다
 2. 다시 배포
 
 가장 쉬운 기록: 휴대폰 Safari로 `https://www.stagelogic.kr/rec/` → 공유 → **홈 화면에 추가**. 아이콘을 누르면 입력칸 하나 — 치거나 키보드 마이크로 말하고 '넣기'. 비밀번호는 /me/ 와 같고, 한 번 넣으면 그 기기에서 기억함.

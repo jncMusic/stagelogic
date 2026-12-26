@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>고객 관리 | 클래스로직</title>
+  <title>운영 | 스테이지로직</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <!-- 클래스로직 고객 관리 — 가입한 학원 원장님께 보낼 안내를 검토하고 보낸다. 데이터는 /api/care/ → 클래스로직 운영자 API (_care-core.js) -->
+  <!-- 스테이지로직 운영 대시보드 — 클래스로직 학원 목록 · 고객 관리. 데이터는 /api/ops/ → 클래스로직 운영자 API (_ops-core.js). 비밀번호는 OPS_PASSWORD(직원용) 또는 대표 /me 비밀번호 -->
   <style>
 :root {
   color-scheme: light;
@@ -99,6 +99,14 @@ dialog::backdrop { background: rgba(10,10,10,.45); }
 .sms { background: var(--surface-2); border-radius: 12px; padding: 10px; margin-top: 10px; }
 .sms .hd { font-size: .75rem; font-weight: 800; color: var(--fg-3); margin-bottom: 6px; }
 .sms .tx { background: var(--surface); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; line-height: 1.6; font-size: .9rem; }
+nav.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+nav.tabs button { border: 0; background: none; padding: 8px 14px; font-weight: 800; color: var(--fg-3); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.filters button { border: 1px solid var(--line-2); background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: .8rem; font-weight: 700; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill.info { background: var(--accent-soft); color: var(--accent); }
+.pill.vio { background: #ece8fb; color: #5a45c9; }
 .lock { max-width: 360px; margin: 18vh auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
 .lock input { width: 100%; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; margin: 10px 0; background: var(--bg); }
 textarea { width: 100%; min-height: 90px; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px; background: var(--bg); }
@@ -106,20 +114,21 @@ textarea { width: 100%; min-height: 90px; border: 1px solid var(--line-2); borde
 </head>
 <body>
 <form class="lock" id="lock" hidden>
-  <b>클래스로직 고객 관리</b>
-  <p class="msg" id="lock-msg">대표 개인용입니다. /me/ 와 같은 비밀번호예요.</p>
+  <b>스테이지로직 운영</b>
+  <p class="msg" id="lock-msg">운영 비밀번호를 넣어 주세요. 이 기기에서는 다음부터 자동으로 열립니다.</p>
   <input type="password" id="lock-in" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호">
   <button class="btn primary" type="submit">열기</button>
 </form>
 
 <div class="wrap" id="app" hidden>
   <header>
-    <a class="back" href="/me/">← 개인 일정</a>
-    <h1>클래스로직 고객 관리</h1>
-    <span id="live"></span>
+    <h1>스테이지로직 운영</h1>
+    <span class="msg">클래스로직</span>
     <span class="sp"></span>
-    <button class="btn" id="run" type="button">⟳ 지금 점검</button>
+    <button class="btn ghost" id="logout" type="button">나가기</button>
   </header>
+  <nav class="tabs" role="tablist" aria-label="운영 탭"><button type="button" role="tab" data-tab="care">고객 관리</button><button type="button" role="tab" data-tab="tenants">학원 목록</button></nav>
+  <div id="care-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span id="live"></span><span class="sp" style="flex:1"></span><button class="btn" id="run" type="button">⟳ 지금 점검</button></div>
   <p class="err" id="err" hidden></p>
   <p class="note" id="note" hidden></p>
   <div id="body"><div class="box"><p class="msg">불러오는 중…</p></div></div>
@@ -128,7 +137,8 @@ textarea { width: 100%; min-height: 90px; border: 1px solid var(--line-2); borde
 <dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
 
 <script>
-const K_PASS = "stagelogic-me-pass"; // /me/ 와 같은 저장 칸 — /me/ 에 들어간 기기는 바로 열린다
+const K_PASS = "stagelogic-ops-pass", K_ME = "stagelogic-me-pass"; // 운영 비밀번호 칸 — 없으면 /me/ 에 들어간 대표 기기의 비밀번호로 연다
+const K_TAB = "stagelogic-ops-tab";
 const DAY = 24 * 3600 * 1000;
 const MODE_LABELS = { review: "검토 후 발송", auto: "자동 발송", off: "끔" };
 const STEP_WHEN = { welcome: "가입 당일", help: "가입 3일 뒤 · 아직 원생·출석 없음", trialEnd7: "체험 끝나기 7일 전", trialEnd1: "체험 끝나기 1일 전" };
@@ -144,10 +154,11 @@ const telOf = (p) => String(p || "").replace(/\D/g, "");
 const phoneText = (p) => { const d = telOf(p); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : p || "—"; };
 
 let pass = "", data = null, busy = false, month = thisMonth();
-try { pass = localStorage.getItem(K_PASS) || ""; } catch {}
+let tab = "care", tenants = null, plans = {}, founding = null, tFilter = "all";
+try { pass = localStorage.getItem(K_PASS) || localStorage.getItem(K_ME) || ""; tab = localStorage.getItem(K_TAB) || "care"; } catch {}
 
 async function api(body) {
-  const res = await fetch("/api/care/", { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-checklist-pass": pass }, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch("/api/ops/", { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-ops-pass": pass }, body: body ? JSON.stringify(body) : undefined });
   const out = await res.json().catch(() => ({}));
   if (!res.ok) { const e = new Error(out.error === "not_configured" ? "아직 설정이 안 됐어요: stagelogic Vercel 에 CLASSLOGIC_OPERATOR_KEY 를 넣고 재배포해 주세요." : out.error || "오류가 났어요."); e.status = res.status; throw e; }
   return out;
@@ -159,6 +170,7 @@ function lock(msg) {
 }
 $("#lock").addEventListener("submit", (e) => {
   e.preventDefault(); pass = $("#lock-in").value; try { localStorage.setItem(K_PASS, pass); } catch {}
+  tenants = null; data = null;
   $("#lock").hidden = true; $("#app").hidden = false; load();
 });
 function say(note, err) {
@@ -173,6 +185,11 @@ async function run(body, note) {
   finally { busy = false; render(); }
 }
 async function load() {
+  if (tab === "tenants") {
+    const out = await run({ op: "list" });
+    if (out) { tenants = out.rows || []; plans = out.plans || {}; founding = out.founding || null; render(); }
+    return;
+  }
   const out = await run({ op: "journey" });
   if (out) { data = out; render(); }
 }
@@ -203,8 +220,11 @@ function trialLeft(r) {
 }
 
 function render() {
+  for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  $("#care-bar").hidden = tab !== "care";
+  if (tab === "tenants") return renderTenants();
   $("#run").disabled = busy || !data;
-  if (!data) return;
+  if (!data) { $("#body").innerHTML = `<div class="box"><p class="msg">불러오는 중…</p></div>`; return; }
   const { queue, rows, settings, steps, labels } = data;
   $("#live").innerHTML = (data.live ? `<span class="pill good">● 실제 발송 중 — 원장님께 문자로 나가요</span>` : `<span class="pill warn">가짜 발송 — 기록만 남아요</span>`)
     + " " + (data.canLive ? `<button class="btn sm ${data.live ? "" : "good"}" type="button" data-live="${data.live ? "off" : "on"}" ${busy ? "disabled" : ""}>${data.live ? "실제 발송 끄기" : "실제 발송 켜기"}</button>` : `<span class="msg">클래스로직에 문자 키가 없어 켤 수 없어요</span>`);
@@ -252,11 +272,54 @@ function render() {
       <select data-mode="${esc(s)}" aria-label="${esc(labels[s])} 보내는 방식" ${busy ? "disabled" : ""}>${Object.entries(MODE_LABELS).map(([k, l]) => `<option value="${k}" ${settings.modes[s] === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`).join("")}
     <p class="msg">처음엔 모두 '검토 후 발송'이에요. 몇 주 써 보고 믿을 만해진 단계부터 '자동 발송'으로 바꿔요. '끔'이면 그 단계는 쌓지 않아요.</p>
   </section>
-  <p class="msg">같은 화면이 클래스로직 운영자 화면(classlogic.vercel.app/operator)에도 있어요. 학원 멈추기 · 요금제 · 체험 연장은 거기서 해요.</p>`;
+`;
+}
+
+// ───────── 학원 목록 (클래스로직 OperatorView 와 같은 기능) ─────────
+const TFILTERS = [["all", "전체"], ["trial", "체험 중"], ["expired", "체험 끝남"], ["paid", "요금제"], ["paused", "멈춤"], ["legacy", "기존"], ["founding", "창립 멤버"]];
+function tStatus(r) {
+  if (!r.active) return { key: "paused", label: "멈춤", tone: "mute" };
+  if (r.plan) return { key: "paid", label: "요금제", tone: "good" };
+  const end = Date.parse(r.trialEndsAt || ""); if (!end) return { key: "legacy", label: "기존", tone: "info" };
+  const left = Math.ceil((end - Date.now()) / DAY);
+  return left > 0 ? { key: "trial", label: `체험 ${left}일 남음`, tone: left <= 7 ? "warn" : "info" } : { key: "expired", label: `체험 끝남 (${-left}일 지남)`, tone: "bad" };
+}
+const ymd = (iso) => (kstOf(iso) ? kstOf(iso).slice(0, 10) : "");
+const bizText = (n) => String(n || "").replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3");
+function renderTenants() {
+  if (!tenants) { $("#body").innerHTML = `<div class="box"><p class="msg">불러오는 중…</p></div>`; return; }
+  const rows = tenants.map((r) => ({ ...r, st: tStatus(r) }));
+  const count = { all: rows.length, founding: rows.filter((r) => r.founding).length };
+  for (const r of rows) count[r.st.key] = (count[r.st.key] || 0) + 1;
+  const shown = tFilter === "all" ? rows : tFilter === "founding" ? rows.filter((r) => r.founding) : rows.filter((r) => r.st.key === tFilter);
+  const dis = busy ? "disabled" : "";
+  $("#body").innerHTML = `<section class="box">
+    <h2>가입한 학원 <span style="flex:1"></span><button class="btn sm" type="button" data-copymk>📋 광고 동의 연락처 복사</button><button class="btn sm" type="button" data-reload>↻ 새로고침</button></h2>
+    <div class="filters">${TFILTERS.map(([k, l]) => `<button type="button" data-tf="${k}" aria-pressed="${tFilter === k}">${l} ${count[k] || 0}</button>`).join("")}</div>
+    <div class="scroll"><table class="tbl" style="min-width:900px"><thead><tr><th>학원</th><th>원장님 · 연락처</th><th>가입</th><th>상태</th><th>요금제</th><th>메모</th><th style="text-align:right">관리</th></tr></thead><tbody>
+    ${shown.map((r) => `<tr data-t="${esc(r.tenantId)}">
+      <td><b>${esc(r.name || "(이름 없음)")}</b><div class="msg">/${esc(r.tenantId)}</div>
+        ${(r.sameName || []).length ? `<div><span class="pill warn" title="같은 이름: ${esc(r.sameName.map((x) => "/" + x).join(", "))}">같은 이름 ${r.sameName.length}곳 · 확인</span></div>` : ""}
+        ${r.founding ? `<div><span class="pill vio" title="${esc(founding ? founding.label : "")}">창립 멤버${founding ? ` · 평생 ${founding.discount}%` : ""}</span></div>` : ""}</td>
+      <td>${esc(r.owner || "—")}<div class="msg">${r.phone ? `<a href="tel:${telOf(r.phone)}">${esc(phoneText(r.phone))}</a>` : "—"}${r.marketing ? " · 광고 동의" : ""}${!r.marketing && r.marketingWithdrawnAt ? ` · 광고 철회 ${ymd(r.marketingWithdrawnAt)}` : ""}</div>
+        ${r.hasBusiness === true ? `<div class="msg">사업자 ${esc(bizText(r.businessNo))}</div>` : r.hasBusiness === false ? `<div class="msg">사업자 없음 (개인 레슨)</div>` : ""}
+        ${r.marketing ? `<button class="btn sm ghost" type="button" data-mkoff ${dis}>광고 수신 철회</button>` : ""}</td>
+      <td>${ymd(r.createdAt) || "—"}<div class="msg">${r.source === "self-signup" ? "셀프 가입" : "운영자"}</div></td>
+      <td><span class="pill ${r.st.tone}">${esc(r.st.label)}</span>${r.trialEndsAt ? `<div class="msg">체험 끝 ${ymd(r.trialEndsAt)}</div>` : ""}</td>
+      <td><select data-plan aria-label="${esc(r.tenantId)} 요금제" ${dis}><option value="">없음</option>${Object.entries(plans).map(([k, l]) => `<option value="${esc(k)}" ${r.plan === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></td>
+      <td><div class="memo">${esc(r.memo || "")}</div><button class="btn sm ghost" type="button" data-memo ${dis}>${r.memo ? "고치기" : "+ 메모"}</button></td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm" type="button" data-founding ${dis}>${r.founding ? "창립 해제" : "창립 멤버"}</button>
+        ${r.st.key !== "legacy" && !r.plan ? `<button class="btn sm" type="button" data-extend ${dis}>체험 +30일</button>` : ""}
+        <button class="btn sm" type="button" data-active ${dis} style="color:${r.active ? "var(--bad-ink)" : "var(--good-ink)"}">${r.active ? "멈추기" : "다시 켜기"}</button></td></tr>`).join("") || `<tr><td colspan="7" class="msg" style="text-align:center;padding:20px">해당하는 학원이 없어요.</td></tr>`}
+    </tbody></table></div>
+    <p class="msg">요금제는 입금을 확인한 뒤에 정해요 — 정하면 체험이 끝나도 쓰기가 막히지 않아요. 개인 요금제는 강사 관리·강사료·월마감이 잠겨요. 원장님이 다시 로그인하면 반영돼요. 연락처는 운영 목적(체험 종료·결제·장애 안내)으로만 쓰고, 광고는 동의한 원장님께만 보내요. 창립 멤버는 3월까지 무료 · 이후 평생 30% 할인 (할인은 입금 확인 때 맞춰요).</p></section>`;
+}
+async function update(r, patch, done) {
+  if (await run({ op: "update", tenantId: r.tenantId, ...patch }, `${r.name || r.tenantId}: ${done}`)) { $("#dlg").close(); load(); }
 }
 
 const qOf = (el) => data.queue.find((q) => q.id === el.closest("[data-q]")?.dataset.q);
-const rowOf = (el) => data.rows.find((r) => r.tenantId === el.closest("[data-t]")?.dataset.t);
+const rowOf = (el) => (tab === "tenants" ? tenants : data.rows).find((r) => r.tenantId === el.closest("[data-t]")?.dataset.t);
 async function send(ids) {
   const out = await run({ op: "journey-send", ids }, (d) => {
     const ok = d.results.filter((r) => r.ok).length, failed = d.results.filter((r) => !r.ok);
@@ -275,7 +338,7 @@ function preview(q) {
   $("#dlg").showModal();
 }
 function memo(r) {
-  $("#dlg-body").innerHTML = `<b>${esc(r.name)} — 메모</b><p class="msg">통화 내용 · 다음에 할 일. 클래스로직 운영자 화면 학원 목록의 메모와 같아요 (500자).</p>
+  $("#dlg-body").innerHTML = `<b>${esc(r.name)} — 메모</b><p class="msg">통화 내용 · 다음에 할 일 (500자). 학원 목록과 고객 관리에 같이 보여요.</p>
     <textarea id="memo-in" maxlength="500">${esc(r.memo || "")}</textarea>
     <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px"><button class="btn ghost" type="button" data-close>닫기</button><button class="btn primary" type="button" data-msave="${esc(r.tenantId)}">저장</button></div>`;
   $("#dlg").showModal(); $("#memo-in").focus();
@@ -284,6 +347,20 @@ function memo(r) {
 document.addEventListener("click", async (e) => {
   const t = e.target;
   if (t.closest("[data-close]")) return $("#dlg").close();
+  const tb = t.closest("[data-tab]");
+  if (tb) { tab = tb.dataset.tab; try { localStorage.setItem(K_TAB, tab); } catch {} say("", ""); render(); load(); return; }
+  if (t.closest("#logout")) { try { localStorage.removeItem(K_PASS); } catch {} pass = ""; data = null; tenants = null; return lock("나갔습니다. 다시 열려면 비밀번호를 넣어 주세요."); }
+  if (t.closest("[data-reload]")) return load();
+  const tf = t.closest("[data-tf]"); if (tf) { tFilter = tf.dataset.tf; return render(); }
+  if (t.closest("[data-copymk]")) {
+    const list = (tenants || []).filter((r) => r.marketing && r.phone && r.active).map((r) => `${r.name}\t${r.owner}\t${r.phone}`);
+    try { await navigator.clipboard.writeText(list.join("\n")); say(`광고 수신 동의한 원장님 ${list.length}명을 복사했어요.`, ""); } catch { say("", "복사하지 못했어요."); }
+    return;
+  }
+  if (t.closest("[data-mkoff]")) { const r = rowOf(t); if (confirm(`${r.owner || r.name} 원장님의 광고 수신 동의를 철회할까요? 원장님이 요청하셨을 때만 눌러 주세요. 다시 켜는 것은 원장님 본인의 동의로만 할 수 있어요.`)) update(r, { marketingOff: true }, "광고 수신 철회"); return; }
+  if (t.closest("[data-founding]")) { const r = rowOf(t); if (r.founding || confirm(`${r.name}을 창립 멤버로 정할까요? 요금제가 없으면 체험이 3월 31일까지 늘어나요. 할인(평생 ${founding ? founding.discount : 30}%)은 입금을 확인할 때 맞춰 주세요.`)) update(r, { founding: !r.founding }, r.founding ? "창립 멤버 해제" : "창립 멤버"); return; }
+  if (t.closest("[data-extend]")) { const r = rowOf(t); update(r, { extendTrialDays: 30 }, "체험 30일 늘림"); return; }
+  if (t.closest("[data-active]")) { const r = rowOf(t); if (!r.active || confirm(`${r.name}(${r.tenantId})을 멈출까요? 1분 안에 새 로그인과 문자·결제 같은 서버 기능이 막혀요.`)) update(r, { active: !r.active }, r.active ? "멈춤" : "다시 켬"); return; }
   if (t.closest("#run")) { const d = await run({ op: "journey-run" }, (d) => `점검했어요 — 학원 ${d.checked}곳 · 새로 쌓은 안내 ${d.queued}건 · 자동 발송 ${d.sent}건`); if (d) load(); return; }
   const lv = t.closest("[data-live]");
   if (lv) {
@@ -300,10 +377,12 @@ document.addEventListener("click", async (e) => {
   const dk = t.closest("[data-dskip]"); if (dk) return skip(dk.dataset.dskip);
   if (t.closest("[data-memo]")) return memo(rowOf(t));
   const ms = t.closest("[data-msave]");
-  if (ms) { if (await run({ op: "memo", tenantId: ms.dataset.msave, memo: $("#memo-in").value }, "메모를 저장했어요.")) { $("#dlg").close(); load(); } return; }
+  if (ms) { if (await run({ op: "update", tenantId: ms.dataset.msave, memo: $("#memo-in").value }, "메모를 저장했어요.")) { $("#dlg").close(); load(); } return; }
   const mo = t.closest("[data-month]"); if (mo) { month = mo.dataset.month === "this" ? thisMonth() : ""; render(); }
 });
 document.addEventListener("change", async (e) => {
+  const pl = e.target.closest("[data-plan]");
+  if (pl) { const r = rowOf(pl); update(r, { plan: pl.value }, `요금제 ${plans[pl.value] || "없음"}`); return; }
   const s = e.target.closest("[data-mode]"); if (!s) return;
   if (await run({ op: "journey-settings", modes: { [s.dataset.mode]: s.value } }, `${data.labels[s.dataset.mode]}: ${MODE_LABELS[s.value]}`)) load();
 });
