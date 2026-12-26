@@ -1,13 +1,16 @@
-// 클래스로직 고객 관리 (/me/care/) — 가입한 학원 원장님께 보낼 안내를 검토하고 보낸다.
-// 실제 데이터 · 발송은 클래스로직 서버(api/admin/operator 의 journey* op)에 있고, 여기서는 대신 부른다.
-//   화면 → /api/care/ (ME_PASSWORD) → 클래스로직 /api/admin/operator (운영자 토큰)
+// 스테이지로직 운영 대시보드 (/ops/) — 클래스로직 학원 목록 · 고객 관리(원장님 안내 검토 · 발송).
+// 실제 데이터 · 발송은 클래스로직 서버(api/admin/operator)에 있고, 여기서는 대신 부른다.
+//   화면 → /api/ops/ (OPS_PASSWORD 또는 ME_PASSWORD) → 클래스로직 /api/admin/operator (운영자 토큰)
+//   OPS_PASSWORD 는 직원에게 넘길 수 있는 운영용 비밀번호 — /me/(개인 일정)는 열리지 않는다.
 //   운영자 열쇠(CLASSLOGIC_OPERATOR_KEY = 클래스로직 Vercel 의 OPERATOR_KEY 와 같은 값)는 서버에만 있고 화면에 안 간다.
-// /me/ 오늘 칸의 '고객 관리' 상자는 GET ?op=summary — 숫자만 (원장님 이름 · 번호 없음). Claude 토큰은 summary 만 열린다.
+// /me/ 오늘 칸의 검수 상자는 GET ?op=summary — 숫자만 (원장님 이름 · 번호 없음). Claude 토큰은 summary 만 열린다.
 import { same } from './_checklist-core.js';
 
 const DAY = 24 * 3600 * 1000;
 const TOKEN_KEEP = 7 * 3600 * 1000; // 클래스로직 운영자 토큰은 8시간 — 조금 일찍 새로 받는다
-const PROXY_OPS = new Set(['journey', 'journey-send', 'journey-skip', 'journey-settings', 'journey-run', 'memo']);
+const PROXY_OPS = new Set(['list', 'update', 'journey', 'journey-send', 'journey-skip', 'journey-settings', 'journey-run']);
+// 학원 바꾸기(update)로 넘기는 칸 — 클래스로직 operator.js update 와 같은 이름
+const UPDATE_FIELDS = ['active', 'extendTrialDays', 'plan', 'memo', 'founding', 'marketingOff'];
 
 const kstMonth = (ms) => new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 7);
 const kstMonthOf = (iso) => (Date.parse(iso || '') ? kstMonth(Date.parse(iso)) : '');
@@ -69,7 +72,7 @@ export function summaryOf(d, now = Date.now()) {
 
 function whoIs(req, env) {
   const h = req.headers || {};
-  if (same(h['x-checklist-pass'], env.ME_PASSWORD)) return '대표';
+  if (same(h['x-ops-pass'], env.OPS_PASSWORD) || same(h['x-ops-pass'], env.ME_PASSWORD) || same(h['x-checklist-pass'], env.ME_PASSWORD)) return '운영';
   const bearer = String(h.authorization || '').replace(/^Bearer\s+/i, '');
   if (same(h['x-checklist-token'], env.CHECKLIST_AGENT_TOKEN) || same(bearer, env.CHECKLIST_AGENT_TOKEN)) return 'Claude';
   return null;
@@ -77,7 +80,7 @@ function whoIs(req, env) {
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
-export function createCareHandler({ fetch: fetchFn = globalThis.fetch } = {}, env = process.env) {
+export function createOpsHandler({ fetch: fetchFn = globalThis.fetch } = {}, env = process.env) {
   const base = () => String(env.CLASSLOGIC_URL || 'https://classlogic.vercel.app').replace(/\/+$/, '');
   let session = { token: '', until: 0 };
 
@@ -116,7 +119,7 @@ export function createCareHandler({ fetch: fetchFn = globalThis.fetch } = {}, en
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');
     const missing = [];
-    if (!env.ME_PASSWORD) missing.push('password');
+    if (!env.ME_PASSWORD && !env.OPS_PASSWORD) missing.push('password');
     if (!env.CLASSLOGIC_OPERATOR_KEY) missing.push('classlogic');
     if (missing.length) return res.status(503).json({ error: 'not_configured', missing });
     const me = whoIs(req, env);
@@ -128,15 +131,15 @@ export function createCareHandler({ fetch: fetchFn = globalThis.fetch } = {}, en
       const op = String(req.method === 'GET' ? url.searchParams.get('op') || 'summary' : body.op || '');
 
       if (op === 'summary') return res.status(200).json({ ok: true, ...summaryOf(await operator({ op: 'journey' })) });
-      // 원장님 이름 · 번호가 오가는 요청은 대표 비밀번호로만
-      if (me !== '대표') return res.status(403).json({ error: 'forbidden' });
+      // 원장님 이름 · 번호가 오가는 요청은 운영 비밀번호로만
+      if (me !== '운영') return res.status(403).json({ error: 'forbidden' });
       if (!PROXY_OPS.has(op)) return res.status(400).json({ error: '알 수 없는 요청이에요.' });
 
-      if (op === 'memo') {
-        await operator({ op: 'update', tenantId: String(body.tenantId || ''), memo: String(body.memo || '').slice(0, 500) });
-        return res.status(200).json({ ok: true });
-      }
       const pass = { op };
+      if (op === 'update') {
+        pass.tenantId = String(body.tenantId || '');
+        for (const k of UPDATE_FIELDS) if (body[k] !== undefined) pass[k] = body[k];
+      }
       if (op === 'journey-send') pass.ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 100);
       if (op === 'journey-skip') pass.id = String(body.id || '');
       if (op === 'journey-settings') {
@@ -146,7 +149,7 @@ export function createCareHandler({ fetch: fetchFn = globalThis.fetch } = {}, en
       return res.status(200).json(await operator(pass));
     } catch (e) {
       if (e.status) return res.status(e.status).json({ error: e.message });
-      console.error('[care]', e);
+      console.error('[ops]', e);
       return res.status(502).json({ error: '클래스로직에 연결하지 못했어요.' });
     }
   };
