@@ -24,6 +24,7 @@
 | `/` `/about/` `/stage/` `/web/` `/academy/` `/classlogic/` `/portfolio/` `/contact/` | 회사 홈페이지 (홈은 흰 코드 × 검은 공연장, `home.css`·`home.js` / 흑백 공통 칸 `sub.css`) | HTML |
 | `/work/` | 스테이지로직 업무 흐름 (흐름 · 보드 · 일정 · 목록) | Vercel Blob (`api/checklist.js`) |
 | `/me/` | 개인 일정 — J&C · KBA · 개인 · Stagelogic (같은 화면 + 달력 · 레퍼런스 · 영역 · 오늘 탭) | 노션 Action_DB (`api/me.js`) |
+| `/me/care/` | **클래스로직 고객 관리** — 가입한 학원 원장님께 보낼 안내 검토 · 발송 · 실제 발송 스위치 · 전화할 곳 · 깔때기 · 통화 메모 (`me/care/index.html`) | 클래스로직 운영자 API (`api/care.js` → `_care-core.js`) |
 | `/rec/` | 휴대폰 홈 화면용 한 줄 기록 | → 노션 |
 | `/api/capture/?k=키&t=내용` | 아이폰 단축어 "시리야, 기록" | → 노션 수집함 |
 | `/api/me-cal/?k=키` | 구글 · 아이폰 캘린더 구독(.ics, 보기 전용) | 노션 |
@@ -52,6 +53,14 @@
 - 제목 · 단계 · 시작일/마감일 · 분야(=노션 태그)를 **양쪽으로** 맞춤. 새 업무 · 삭제(노션 휴지통)도 반영
 - `/work/` → 노션은 바로, 노션 → `/work/`는 `/work/`를 열 때(GET, 1분마다). 설명 · 메모 · 담당 · 선행은 따로
 - 노션 쓰기 실패는 `notion.dirty`로 남겨 다음에 다시 씀. 이어 둔 업무가 하나도 없으면 연동은 꺼짐
+
+## 클래스로직 고객 관리 (`/me/care/`, 2026-12-26)
+
+- 일은 `/me/care/`에서 한다 (사용자 결정 2026-12-26 — 클래스로직 운영자 화면 '고객 관리' 탭과 같은 기능). `/me/` 오늘 칸의 **'클래스로직 고객 관리' 상자**로 진행 상태를 검수한다 (못 보낸 것 · 검토 대기 · 전화할 곳 · 점검이 하루 넘게 안 돈 것, 이번 달 깔때기)
+- 데이터 · 발송은 클래스로직 서버에 있다. `api/care.js`가 `ME_PASSWORD`를 확인하고, 서버에 둔 `CLASSLOGIC_OPERATOR_KEY`(클래스로직 Vercel `OPERATOR_KEY`와 같은 값)로 운영자 토큰을 받아 `journey*` op만 대신 부른다. 메모는 `update {tenantId, memo}`만. 학원 멈추기 · 요금제 · 체험 연장은 클래스로직 운영자 화면에서
+- 상자는 `GET /api/care/?op=summary` — 숫자만(원장님 이름 · 번호 없음). Claude 토큰은 summary만, 나머지는 403
+- 열쇠가 없으면 503 `missing: ['classlogic']` → 상자는 숨고, `/me/care/`는 설정 안내를 보여 준다
+- 테스트 `tests/care.test.mjs`
 
 ## 습관 시스템 (기록 → 정리 → 점검) — `api/_me-habit.js`, `api/_me-digest.js`
 
@@ -88,7 +97,7 @@ curl -s "https://www.stagelogic.kr/api/me/?scope=areas"     # 영역 현황판
 - 화면 확인: Playwright (`executablePath: '/opt/pw-browsers/chromium'`), 로컬은 `python3 -m http.server`
 - 코드 주석 · 커밋 메시지는 한국어, 짧게. 주변 코드 스타일을 따른다
 - `vercel.json`: `/me/` → `work/index.html` 재작성, cron 4개, trailingSlash
-- 환경 변수(값은 Vercel에만): `NOTION_TOKEN` `ME_PASSWORD` `ME_MAIL_TO` `CAPTURE_KEY` `RESEND_API_KEY` `MAIL_FROM` `CHECKLIST_PASSWORD` `CHECKLIST_AGENT_TOKEN` `CRON_SECRET`(선택)
+- 환경 변수(값은 Vercel에만): `NOTION_TOKEN` `ME_PASSWORD` `ME_MAIL_TO` `CAPTURE_KEY` `RESEND_API_KEY` `MAIL_FROM` `CHECKLIST_PASSWORD` `CHECKLIST_AGENT_TOKEN` `CRON_SECRET`(선택) `CLASSLOGIC_OPERATOR_KEY`(고객 관리) `CLASSLOGIC_URL`(선택, 기본 https://classlogic.vercel.app)
 
 ## 로고 · 브랜드
 

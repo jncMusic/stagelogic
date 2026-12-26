@@ -1261,11 +1261,31 @@ async function tdayOp(body, msg) {
   renderToday(); refresh();
 }
 const kstHour = () => new Date(Date.now() + 9 * 3600e3).getUTCHours();
+// 클래스로직 고객 관리 요약 (/me/ 오늘 칸) — 숫자만. 일은 /me/care/ 에서 (api/_care-core.js)
+let care = null, careAt = 0, careBusy = false;
+async function loadCare() {
+  if (!ME || careBusy || Date.now() - careAt < 60000) return;
+  careBusy = true;
+  try { care = await api("GET", null, "/api/care/?op=summary"); }
+  catch (e) { care = { error: e.status === 503 ? "setup" : e.status === 401 ? "auth" : "fail", message: e.message }; }
+  careAt = Date.now(); careBusy = false;
+  if (!$("#today-panel").hidden) renderToday();
+}
+function careBox() {
+  if (!ME || !care || care.error === "setup" || care.error === "auth") return "";
+  const open = `<a class="link" href="/me/care/" style="margin-left:auto">고객 관리 열기 →</a>`;
+  if (care.error) return `<div class="td-box"><h3>클래스로직 고객 관리 ${open}</h3><p class="msg">요약을 불러오지 못했습니다 — ${esc(care.message || "")}</p></div>`;
+  const at = care.checkedAt ? new Date(Date.parse(care.checkedAt) + 9 * 3600 * 1000).toISOString().slice(5, 16).replace("-", "/").replace("T", " ") : "아직";
+  const m = care.month || {};
+  return `<div class="td-box${care.failed || care.stale ? " warn" : ""}" data-care><h3>클래스로직 고객 관리 <span class="msg">${care.live ? "● 실제 발송 중" : "가짜 발송 (기록만)"}</span>${open}</h3>
+    <ul class="td-list">${(care.alerts || []).map((a) => `<li><span class="td-t">${esc(a)}${a.startsWith("검토 대기") && care.waitingDays ? ` <span class="tag${care.waitingDays >= 2 ? " over" : ""}">가장 오래된 것 ${care.waitingDays}일</span>` : ""}</span></li>`).join("") || `<li><span class="td-t">✓ 할 일 없음</span></li>`}</ul>
+    <p class="msg" style="margin:6px 0 0">이번 달 가입 ${m.signups || 0} · 활성 ${m.activated || 0} · 유료 ${m.paid || 0} · 최근 7일 보냄 ${care.sentWeek}${care.sentWeekFake ? ` (가짜 ${care.sentWeekFake})` : ""} · 학원 ${care.academies}곳 · 마지막 점검 ${at}</p></div>`;
+}
 function renderToday() {
   const el = $("#today-panel");
   if (dpHold(el)) { dpDefer = true; return; } // 날짜를 고르는 중이면 다 고른 뒤에 다시 그린다
   if (!tday) { el.innerHTML = `<div class="td-box"><p class="msg">오늘 정보를 불러오는 중…</p></div>`; loadTday(); return; }
-  loadTday();
+  loadTday(); loadCare();
   const t = tday, evening = kstHour() >= 18;
   const aName = (k) => esc(areaOf(k).name || "");
   const due = (i) => (i.due ? `<span class="tag">${shortDay(i.due)}</span>` : "");
@@ -1309,7 +1329,7 @@ function renderToday() {
       <span class="td-acts"><button type="button" class="chip" data-ycheck="done">완료</button><button type="button" class="chip" data-ycheck="tomorrow">오늘로</button><button type="button" class="chip" data-ycheck="hold">보류</button></span></li>`).join("")}</ul></div>` : "";
   el.innerHTML = `<form class="td-cap" id="cap-form"><input class="input" id="cap-in" maxlength="120" placeholder="떠오른 일을 한 줄로 기록하세요 (Enter) — 정리는 저녁에" autocomplete="off" aria-label="빠른 기록">
       <span class="td-stat">오늘 기록 <b>${t.stats.today}</b> · 이번 주 <b>${t.stats.week}</b> · 연속 <b>${t.stats.streak}일</b></span></form>
-    <div class="td-grid">${yday}${evening ? inbox + top + watch : top + watch + inbox}${revisit}${kept}</div>`;
+    <div class="td-grid">${yday}${evening ? inbox + top + watch : top + watch + inbox}${careBox()}${revisit}${kept}</div>`;
   if (capKeep) $("#cap-in").value = capKeep; if (capFocus) $("#cap-in").focus();
   decorateMemo(el);
 }

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>고객 관리 | 클래스로직</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 클래스로직 고객 관리 — 가입한 학원 원장님께 보낼 안내를 검토하고 보낸다. 데이터는 /api/care/ → 클래스로직 운영자 API (_care-core.js) -->
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef; --surface: #fcfcfb; --surface-2: #f0efea; --line: #e3e1da; --line-2: #d3d0c6;
+  --fg: #0b0b0b; --fg-2: #52514e; --fg-3: #7b7a74;
+  --accent: #2a78d6; --accent-soft: #e3eefb;
+  --good: #0ca30c; --good-ink: #006300; --good-soft: #e3f4e3;
+  --warn: #fab219; --warn-ink: #8a5a00; --warn-soft: #fdf1d6;
+  --bad: #d03b3b; --bad-ink: #b02a2a; --bad-soft: #f9e3e3;
+  --shadow-lg: 0 12px 40px rgba(20,20,10,.18);
+  --font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #222220; --line: #2e2d2a; --line-2: #3d3c38;
+  --fg: #f0efec; --fg-2: #c3c2b7; --fg-3: #8f8e86; --accent: #3987e5; --accent-soft: #1b2b40;
+  --good-ink: #5fd35f; --good-soft: #17301a; --warn-ink: #fab219; --warn-soft: #3a2e12; --bad-ink: #f07d7d; --bad-soft: #3a1d1d;
+  --shadow-lg: 0 12px 40px rgba(0,0,0,.55);
+} }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #222220; --line: #2e2d2a; --line-2: #3d3c38;
+  --fg: #f0efec; --fg-2: #c3c2b7; --fg-3: #8f8e86; --accent: #3987e5; --accent-soft: #1b2b40;
+  --good-ink: #5fd35f; --good-soft: #17301a; --warn-ink: #fab219; --warn-soft: #3a2e12; --bad-ink: #f07d7d; --bad-soft: #3a1d1d;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+header h1 { font-size: 1.15rem; margin: 0; letter-spacing: -.01em; }
+header .back { text-decoration: none; color: var(--fg-3); font-weight: 700; }
+header .sp { flex: 1; }
+.btn { border: 1px solid var(--line-2); background: var(--surface); border-radius: 8px; padding: 6px 11px; font-weight: 700; font-size: .85rem; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.good { background: var(--good-ink); border-color: var(--good-ink); color: #fff; }
+.btn.sm { padding: 3px 8px; font-size: .78rem; }
+.btn.ghost { border-color: transparent; background: none; color: var(--fg-3); }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 800; border: 1px solid transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn-ink); }
+.pill.good { background: var(--good-soft); color: var(--good-ink); }
+.pill.bad { background: var(--bad-soft); color: var(--bad-ink); }
+.pill.mute { background: var(--surface-2); color: var(--fg-3); }
+.msg { color: var(--fg-3); font-size: .8rem; }
+.note { margin: 0 0 10px; font-size: .88rem; color: var(--good-ink); }
+.err { margin: 0 0 10px; font-size: .88rem; color: var(--bad-ink); }
+.grid { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; margin-bottom: 12px; }
+.box h2 { font-size: .98rem; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.acts { display: flex; gap: 4px; flex-wrap: wrap; }
+.step { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: .75rem; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
+.step.help { background: var(--warn-soft); color: var(--warn-ink); }
+.step.trialEnd7, .step.trialEnd1 { background: var(--bad-soft); color: var(--bad-ink); }
+.fail { color: var(--bad-ink); font-size: .8rem; margin-top: 2px; }
+.call { border: 1px dashed var(--line-2); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+.funnel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; text-align: center; }
+@media (max-width: 560px) { .funnel { grid-template-columns: repeat(2, 1fr); } }
+.funnel div { background: var(--surface-2); border-radius: 10px; padding: 10px; }
+.funnel b { display: block; font-size: 1.6rem; }
+.funnel i { font-style: normal; font-size: .78rem; font-weight: 800; color: var(--good-ink); min-height: 1.2em; display: block; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 3px 10px; font-size: .78rem; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.tbl { width: 100%; border-collapse: collapse; min-width: 760px; }
+.tbl th { text-align: left; font-size: .75rem; color: var(--fg-3); font-weight: 700; padding: 6px; }
+.tbl td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.tbl .num { text-align: right; }
+.scroll { overflow-x: auto; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px; vertical-align: middle; border: 1px solid var(--line-2); }
+.dot.sent { background: var(--good); border-color: var(--good); }
+.dot.queued { background: var(--warn); border-color: var(--warn); }
+.dot.skipped { background: var(--line-2); }
+.dot.failed { background: var(--bad); border-color: var(--bad); }
+.memo { white-space: pre-wrap; max-width: 240px; color: var(--fg-2); }
+select { border: 1px solid var(--line-2); border-radius: 8px; padding: 4px 6px; background: var(--surface); }
+dialog { border: 0; border-radius: 14px; padding: 0; width: min(440px, calc(100% - 24px)); box-shadow: var(--shadow-lg); background: var(--surface); color: var(--fg); }
+dialog::backdrop { background: rgba(10,10,10,.45); }
+.dlg { padding: 16px; }
+.sms { background: var(--surface-2); border-radius: 12px; padding: 10px; margin-top: 10px; }
+.sms .hd { font-size: .75rem; font-weight: 800; color: var(--fg-3); margin-bottom: 6px; }
+.sms .tx { background: var(--surface); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; line-height: 1.6; font-size: .9rem; }
+.lock { max-width: 360px; margin: 18vh auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.lock input { width: 100%; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; margin: 10px 0; background: var(--bg); }
+textarea { width: 100%; min-height: 90px; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px; background: var(--bg); }
+  </style>
+</head>
+<body>
+<form class="lock" id="lock" hidden>
+  <b>클래스로직 고객 관리</b>
+  <p class="msg" id="lock-msg">대표 개인용입니다. /me/ 와 같은 비밀번호예요.</p>
+  <input type="password" id="lock-in" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호">
+  <button class="btn primary" type="submit">열기</button>
+</form>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <a class="back" href="/me/">← 개인 일정</a>
+    <h1>클래스로직 고객 관리</h1>
+    <span id="live"></span>
+    <span class="sp"></span>
+    <button class="btn" id="run" type="button">⟳ 지금 점검</button>
+  </header>
+  <p class="err" id="err" hidden></p>
+  <p class="note" id="note" hidden></p>
+  <div id="body"><div class="box"><p class="msg">불러오는 중…</p></div></div>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+
+<script>
+const K_PASS = "stagelogic-me-pass"; // /me/ 와 같은 저장 칸 — /me/ 에 들어간 기기는 바로 열린다
+const DAY = 24 * 3600 * 1000;
+const MODE_LABELS = { review: "검토 후 발송", auto: "자동 발송", off: "끔" };
+const STEP_WHEN = { welcome: "가입 당일", help: "가입 3일 뒤 · 아직 원생·출석 없음", trialEnd7: "체험 끝나기 7일 전", trialEnd1: "체험 끝나기 1일 전" };
+const DOT_LABEL = { sent: "보냄", queued: "대기", skipped: "건너뜀", failed: "실패" };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const kst = (ms) => new Date(ms + 9 * 3600 * 1000).toISOString();
+const kstOf = (iso) => (Date.parse(iso || "") ? kst(Date.parse(iso)) : "");
+const day = (iso) => (kstOf(iso) ? kstOf(iso).slice(5, 10).replace("-", "/") : "—");
+const thisMonth = () => kst(Date.now()).slice(0, 7);
+const isActive = (a) => Boolean(a && a.students >= 1 && a.attendances >= 1);
+const telOf = (p) => String(p || "").replace(/\D/g, "");
+const phoneText = (p) => { const d = telOf(p); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : p || "—"; };
+
+let pass = "", data = null, busy = false, month = thisMonth();
+try { pass = localStorage.getItem(K_PASS) || ""; } catch {}
+
+async function api(body) {
+  const res = await fetch("/api/care/", { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-checklist-pass": pass }, body: body ? JSON.stringify(body) : undefined });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(out.error === "not_configured" ? "아직 설정이 안 됐어요: stagelogic Vercel 에 CLASSLOGIC_OPERATOR_KEY 를 넣고 재배포해 주세요." : out.error || "오류가 났어요."); e.status = res.status; throw e; }
+  return out;
+}
+function lock(msg) {
+  $("#app").hidden = true; $("#lock").hidden = false;
+  if (msg) $("#lock-msg").textContent = msg;
+  $("#lock-in").focus();
+}
+$("#lock").addEventListener("submit", (e) => {
+  e.preventDefault(); pass = $("#lock-in").value; try { localStorage.setItem(K_PASS, pass); } catch {}
+  $("#lock").hidden = true; $("#app").hidden = false; load();
+});
+function say(note, err) {
+  $("#note").hidden = !note; $("#note").textContent = note || "";
+  $("#err").hidden = !err; $("#err").textContent = err || "";
+}
+async function run(body, note) {
+  if (busy) return null;
+  busy = true; render();
+  try { const out = await api(body); if (note) say(typeof note === "function" ? note(out) : note, ""); return out; }
+  catch (e) { if (e.status === 401) { lock("비밀번호가 맞지 않습니다."); return null; } say("", e.message); return null; }
+  finally { busy = false; render(); }
+}
+async function load() {
+  const out = await run({ op: "journey" });
+  if (out) { data = out; render(); }
+}
+
+function funnelOf(rows, m) {
+  const now = Date.now();
+  const list = rows.filter((r) => !m || kstOf(r.createdAt).slice(0, 7) === m);
+  const activated = list.filter((r) => r.activatedAt || isActive(r.activity)).length;
+  const ended = list.filter((r) => r.plan || (Date.parse(r.trialEndsAt || "") || Infinity) <= now).length;
+  const paid = list.filter((r) => r.plan).length;
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "");
+  return [["가입", list.length, ""], ["활성 (원생+출석)", activated, pct(activated, list.length)], ["체험 끝남", ended, ""], ["유료", paid, pct(paid, ended)]];
+}
+function callList(rows) {
+  const now = Date.now();
+  return rows.filter((r) => {
+    if (!r.active || r.plan) return false;
+    const created = Date.parse(r.createdAt || "") || now, end = Date.parse(r.trialEndsAt || "") || 0;
+    return now - created >= 3 * DAY && end > now && r.activity && !isActive(r.activity);
+  });
+}
+function trialLeft(r) {
+  if (r.plan) return `<span style="color:var(--good-ink);font-weight:700">요금제</span>`;
+  const end = Date.parse(r.trialEndsAt || ""); if (!end) return "—";
+  const left = Math.ceil((end - Date.now()) / DAY);
+  if (left <= 0) return `<span class="msg">끝남 · 보기만</span>`;
+  return left <= 7 ? `<b style="color:var(--bad-ink)">${left}일 남음</b>` : `${left}일 남음`;
+}
+
+function render() {
+  $("#run").disabled = busy || !data;
+  if (!data) return;
+  const { queue, rows, settings, steps, labels } = data;
+  $("#live").innerHTML = (data.live ? `<span class="pill good">● 실제 발송 중 — 원장님께 문자로 나가요</span>` : `<span class="pill warn">가짜 발송 — 기록만 남아요</span>`)
+    + " " + (data.canLive ? `<button class="btn sm ${data.live ? "" : "good"}" type="button" data-live="${data.live ? "off" : "on"}" ${busy ? "disabled" : ""}>${data.live ? "실제 발송 끄기" : "실제 발송 켜기"}</button>` : `<span class="msg">클래스로직에 문자 키가 없어 켤 수 없어요</span>`);
+  const failedN = queue.filter((q) => q.status === "failed").length;
+  const qRows = queue.map((q) => `<div class="row" data-q="${esc(q.id)}">
+      <div><span class="step ${esc(q.step)}">${esc(labels[q.step] || q.step)}</span> <b>${esc(q.name)}</b> <span class="msg">· ${esc(q.owner)} 원장 · ${day(q.createdAt)} 쌓임</span>
+        ${q.status === "failed" ? `<div class="fail">못 보냄${q.attempts > 1 ? ` (${q.attempts}번)` : ""}: ${esc(q.error)}</div>` : ""}</div>
+      <div class="acts"><button class="btn sm" type="button" data-preview>미리보기</button><button class="btn sm primary" type="button" data-send ${busy ? "disabled" : ""}>${q.status === "failed" ? "다시 보내기" : "보내기"}</button><button class="btn sm ghost" type="button" data-skip ${busy ? "disabled" : ""}>건너뛰기</button></div></div>`).join("");
+  const calls = callList(rows);
+  const funnel = funnelOf(rows, month);
+  $("#body").innerHTML = `
+  <div class="grid">
+    <section class="box">
+      <h2>오늘 할 일 <span class="pill ${queue.length ? "warn" : "mute"}">${queue.length ? `${queue.length}건${failedN ? ` · 실패 ${failedN}` : ""}` : "없음"}</span>
+        <span style="flex:1"></span>${queue.length > 1 ? `<button class="btn sm primary" type="button" data-sendall ${busy ? "disabled" : ""}>한꺼번에 보내기</button>` : ""}</h2>
+      <p class="msg">매일 아침 7시 점검에서 쌓여요. 미리보고 보내거나 건너뛰세요. 밤 9시~아침 8시엔 자동 발송하지 않아요.</p>
+      ${qRows || `<p class="msg" style="text-align:center;padding:18px 0">검토할 안내가 없어요.</p>`}
+    </section>
+    <section class="box">
+      <h2>전화할 곳 <span class="pill ${calls.length ? "bad" : "mute"}">${calls.length}곳</span></h2>
+      <p class="msg">가입 3일이 지났는데 원생·출석이 없는 체험 학원</p>
+      ${calls.map((r) => `<div class="call" data-t="${esc(r.tenantId)}"><b>${esc(r.name)}</b>
+        <div class="msg">${esc(r.owner)} 원장 · ${r.phone ? `<a href="tel:${telOf(r.phone)}">${esc(phoneText(r.phone))}</a>` : "—"} · 원생 ${r.activity.students} · 출석 ${r.activity.attendances}</div>
+        ${r.memo ? `<div class="memo msg">${esc(r.memo)}</div>` : ""}<button class="btn sm" type="button" data-memo style="margin-top:4px">통화 메모</button></div>`).join("") || `<p class="msg" style="text-align:center;padding:12px 0">지금은 없어요.</p>`}
+    </section>
+  </div>
+  <section class="box">
+    <h2>깔때기 <span style="flex:1"></span><span class="seg"><button type="button" data-month="this" aria-pressed="${!!month}">이번 달</button><button type="button" data-month="all" aria-pressed="${!month}">전체</button></span></h2>
+    <div class="funnel">${funnel.map(([l, n, p]) => `<div><span class="msg">${l}</span><b>${n}</b><i>${p}</i></div>`).join("")}</div>
+    <p class="msg">활성 %는 가입 대비, 유료 %는 체험 끝남 대비. 셀프 가입한 학원만 세요.</p>
+  </section>
+  <section class="box">
+    <h2>학원별 <span class="msg">${Object.entries(DOT_LABEL).map(([k, l]) => `<i class="dot ${k}"></i>${l}`).join(" ")} <i class="dot"></i>아직</span></h2>
+    <div class="scroll"><table class="tbl"><thead><tr><th>학원</th><th>원장님</th><th>가입</th><th class="num">원생</th><th class="num">출석</th><th>활성</th><th title="${esc(steps.map((s) => labels[s]).join(" · "))}">${steps.map((s) => esc(labels[s].replace("체험 종료 ", "종료"))).join(" · ")}</th><th>체험</th><th>메모</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr data-t="${esc(r.tenantId)}"><td><b>${esc(r.name)}</b>${r.active ? "" : ` <span class="msg">멈춤</span>`}<div class="msg">${esc(r.tenantId)}</div></td>
+      <td>${esc(r.owner)}<div class="msg">${r.phone ? `<a href="tel:${telOf(r.phone)}">${esc(phoneText(r.phone))}</a>` : "—"}</div></td>
+      <td>${day(r.createdAt)}</td><td class="num">${r.activity ? r.activity.students : "—"}</td><td class="num">${r.activity ? r.activity.attendances : "—"}</td>
+      <td>${isActive(r.activity) ? `<b style="color:var(--good-ink)">활성</b>` : `<span class="msg">${r.activity ? "아직" : "점검 전"}</span>`}</td>
+      <td style="white-space:nowrap">${steps.map((s) => { const j = r.journey[s] || {}; return `<i class="dot ${esc(j.status || "")}" title="${esc(labels[s])}: ${DOT_LABEL[j.status] || "아직"}${j.fake ? " (가짜)" : ""}"></i>`; }).join("")}</td>
+      <td>${trialLeft(r)}</td><td><div class="memo">${esc(r.memo || "")}</div><button class="btn sm ghost" type="button" data-memo>${r.memo ? "고치기" : "+ 메모"}</button></td></tr>`).join("") || `<tr><td colspan="9" class="msg" style="text-align:center;padding:20px">셀프 가입한 학원이 아직 없어요.</td></tr>`}</tbody></table></div>
+  </section>
+  <section class="box">
+    <h2>단계 설정</h2>
+    ${steps.map((s) => `<div class="row"><span><span class="step ${esc(s)}">${esc(labels[s])}</span> <span class="msg">${STEP_WHEN[s] || ""}</span></span>
+      <select data-mode="${esc(s)}" aria-label="${esc(labels[s])} 보내는 방식" ${busy ? "disabled" : ""}>${Object.entries(MODE_LABELS).map(([k, l]) => `<option value="${k}" ${settings.modes[s] === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`).join("")}
+    <p class="msg">처음엔 모두 '검토 후 발송'이에요. 몇 주 써 보고 믿을 만해진 단계부터 '자동 발송'으로 바꿔요. '끔'이면 그 단계는 쌓지 않아요.</p>
+  </section>
+  <p class="msg">같은 화면이 클래스로직 운영자 화면(classlogic.vercel.app/operator)에도 있어요. 학원 멈추기 · 요금제 · 체험 연장은 거기서 해요.</p>`;
+}
+
+const qOf = (el) => data.queue.find((q) => q.id === el.closest("[data-q]")?.dataset.q);
+const rowOf = (el) => data.rows.find((r) => r.tenantId === el.closest("[data-t]")?.dataset.t);
+async function send(ids) {
+  const out = await run({ op: "journey-send", ids }, (d) => {
+    const ok = d.results.filter((r) => r.ok).length, failed = d.results.filter((r) => !r.ok);
+    return `${ok}건을 보냈어요${d.results.some((r) => r.fake) ? " (가짜 발송 — 기록만 남아요)" : ""}.${failed.length ? ` 못 보낸 것 ${failed.length}건: ${failed[0].error} — 오늘 할 일에 '실패'로 남아요.` : ""}`;
+  });
+  if (out) { $("#dlg").close(); await load(); }
+}
+async function skip(id) {
+  if (await run({ op: "journey-skip", id }, "건너뛰었어요. 같은 학원에 이 안내는 다시 쌓이지 않아요.")) { $("#dlg").close(); await load(); }
+}
+function preview(q) {
+  $("#dlg-body").innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(q.name)} — ${esc(data.labels[q.step])}</b><button class="btn sm ghost" type="button" data-close>닫기</button></div>
+    <div class="sms"><div class="hd">문자 · 스테이지로직 (010-5713-0050)</div><div class="tx">${esc(q.text)}</div></div>
+    <p class="msg">받는 사람: ${esc(q.owner)} 원장님 휴대폰 (고객 DB)</p>
+    <div style="display:flex;justify-content:flex-end;gap:6px"><button class="btn ghost" type="button" data-dskip="${esc(q.id)}">건너뛰기</button><button class="btn primary" type="button" data-dsend="${esc(q.id)}">${q.status === "failed" ? "다시 보내기" : "보내기"}</button></div>`;
+  $("#dlg").showModal();
+}
+function memo(r) {
+  $("#dlg-body").innerHTML = `<b>${esc(r.name)} — 메모</b><p class="msg">통화 내용 · 다음에 할 일. 클래스로직 운영자 화면 학원 목록의 메모와 같아요 (500자).</p>
+    <textarea id="memo-in" maxlength="500">${esc(r.memo || "")}</textarea>
+    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px"><button class="btn ghost" type="button" data-close>닫기</button><button class="btn primary" type="button" data-msave="${esc(r.tenantId)}">저장</button></div>`;
+  $("#dlg").showModal(); $("#memo-in").focus();
+}
+
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  if (t.closest("[data-close]")) return $("#dlg").close();
+  if (t.closest("#run")) { const d = await run({ op: "journey-run" }, (d) => `점검했어요 — 학원 ${d.checked}곳 · 새로 쌓은 안내 ${d.queued}건 · 자동 발송 ${d.sent}건`); if (d) load(); return; }
+  const lv = t.closest("[data-live]");
+  if (lv) {
+    const on = lv.dataset.live === "on";
+    if (on && !confirm("실제 발송을 켤까요? 지금부터 [보내기]·자동 발송이 원장님 휴대폰으로 실제 문자(010-5713-0050)로 나가요.")) return;
+    if (await run({ op: "journey-settings", live: on }, on ? "실제 발송을 켰어요. 이제 보내는 안내는 원장님께 문자로 나가요." : "실제 발송을 껐어요. 다시 기록만 남아요.")) load();
+    return;
+  }
+  if (t.closest("[data-sendall]")) return send(data.queue.map((q) => q.id));
+  if (t.closest("[data-preview]")) return preview(qOf(t));
+  if (t.closest("[data-send]")) return send([qOf(t).id]);
+  if (t.closest("[data-skip]")) return skip(qOf(t).id);
+  const ds = t.closest("[data-dsend]"); if (ds) return send([ds.dataset.dsend]);
+  const dk = t.closest("[data-dskip]"); if (dk) return skip(dk.dataset.dskip);
+  if (t.closest("[data-memo]")) return memo(rowOf(t));
+  const ms = t.closest("[data-msave]");
+  if (ms) { if (await run({ op: "memo", tenantId: ms.dataset.msave, memo: $("#memo-in").value }, "메모를 저장했어요.")) { $("#dlg").close(); load(); } return; }
+  const mo = t.closest("[data-month]"); if (mo) { month = mo.dataset.month === "this" ? thisMonth() : ""; render(); }
+});
+document.addEventListener("change", async (e) => {
+  const s = e.target.closest("[data-mode]"); if (!s) return;
+  if (await run({ op: "journey-settings", modes: { [s.dataset.mode]: s.value } }, `${data.labels[s.dataset.mode]}: ${MODE_LABELS[s.value]}`)) load();
+});
+
+if (!pass) lock(); else { $("#app").hidden = false; load(); }
+</script>
+</body>
+</html>
